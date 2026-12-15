@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Basisschool De Wijsneus BaO – Oplinter — schoolspecifiek
+   Laadt na aura-base.css. Enkel wat deze school anders doet.
+   ========================================================================== */
+
+/* De pagina-achtergrond is warmwit; secties wisselen naar wit. */
+body{background:var(--warmwit)}
+
+/* Woordmerk in de header: vaste breedte houdt de lockup leesbaar naast zeven
+   navigatie-items. */
+
+/* De navschaal tussen 1041 en ~1220 px zit sinds de vlootcorrectie in aura-base.css
+   (vloeiende clamp op padding en font-size). De vroegere eigen mediaquery hier is
+   daarmee overbodig en is verwijderd (29-11-2026). */
+
+/* De eerste foto van de fotoband is de tuin; die mag iets hoger kadreren. */
+.fotoband img:first-child{object-position:center 45%}
+
+/* --------------------------------------------------------------------------
+   Rubrieken met het schoolmerk in plaats van het oranje streepje
+   (proef, 29-11-2026, Johan). Alleen op deze site toegepast; na goedkeuring
+   kan dezelfde regel in aura-base.css voor de hele vloot.
+
+   De base zet `.eyebrow::before{width:26px;height:3px;border-radius:2px;
+   background:var(--oranje)}` — hier wordt datzelfde pseudo-element een
+   vierkant merkteken van 13 px met favicon.svg erin (het merk is oranje op
+   transparant, dus het werkt op wit en op warmwit).
+
+   Twee dingen om te weten voor de vlootbrede toepassing:
+   - Alle 24 rubrieken op deze site staan op een witte of warme sectie. Op een
+     `.section--oranje` of `.section--paars` zet de base `background` op dat
+     pseudo-element (een kleur, geen afbeelding) en valt het oranje merk weg;
+     daar is een witte merkvariant nodig.
+   - Het merk is 13 px naast tekst van 12,5 px: de bovenkant lijnt met de
+     kapitaalhoogte, de onderkant zakt net onder de basislijn. Groter (16 px)
+     domineert, kleiner (11 px) wordt iel.
+   -------------------------------------------------------------------------- */
+.eyebrow{gap:8px}
+.eyebrow::before{
+  content:"";
+  flex:0 0 auto;          /* niet laten krimpen als de rubriektekst over twee regels loopt */
+  align-self:flex-start;  /* en op de eerste regel blijven staan in plaats van tussen twee regels */
+  margin-top:4px;
+  width:13px; height:13px;
+  border-radius:0;
+  background:url("../img/favicon.svg") center / contain no-repeat;
+}
