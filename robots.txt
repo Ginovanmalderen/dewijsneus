@@ -35,4 +35,4 @@ Disallow: /
 User-agent: omgili
 Disallow: /
 
-Sitemap: https://gvbsoplinter.be/sitemap.xml
+Sitemap: https://dewijsneus.aurascholen.be/sitemap.xml
