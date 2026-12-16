@@ -16,32 +16,118 @@ body{background:var(--warmwit)}
 /* De eerste foto van de fotoband is de tuin; die mag iets hoger kadreren. */
 .fotoband img:first-child{object-position:center 45%}
 
-/* --------------------------------------------------------------------------
-   Rubrieken met het schoolmerk in plaats van het oranje streepje
-   (proef, 29-11-2026, Johan). Alleen op deze site toegepast; na goedkeuring
-   kan dezelfde regel in aura-base.css voor de hele vloot.
+/* Rubrieken gebruiken sinds 29-11-2026 het merk in plaats van het oranje streepje.
+   Die regel zit nu in aura-base.css (masker op favicon.svg) en geldt voor de hele
+   vloot; de proefversie die hier stond is verwijderd. Zie web/README.md. */
 
-   De base zet `.eyebrow::before{width:26px;height:3px;border-radius:2px;
-   background:var(--oranje)}` — hier wordt datzelfde pseudo-element een
-   vierkant merkteken van 13 px met favicon.svg erin (het merk is oranje op
-   transparant, dus het werkt op wit en op warmwit).
-
-   Twee dingen om te weten voor de vlootbrede toepassing:
-   - Alle 24 rubrieken op deze site staan op een witte of warme sectie. Op een
-     `.section--oranje` of `.section--paars` zet de base `background` op dat
-     pseudo-element (een kleur, geen afbeelding) en valt het oranje merk weg;
-     daar is een witte merkvariant nodig.
-   - Het merk is 13 px naast tekst van 12,5 px: de bovenkant lijnt met de
-     kapitaalhoogte, de onderkant zakt net onder de basislijn. Groter (16 px)
-     domineert, kleiner (11 px) wordt iel.
-   -------------------------------------------------------------------------- */
-.eyebrow{gap:8px}
-.eyebrow::before{
-  content:"";
-  flex:0 0 auto;          /* niet laten krimpen als de rubriektekst over twee regels loopt */
-  align-self:flex-start;  /* en op de eerste regel blijven staan in plaats van tussen twee regels */
-  margin-top:4px;
-  width:13px; height:13px;
-  border-radius:0;
-  background:url("../img/favicon.svg") center / contain no-repeat;
+/* Heldensectie met een foto (eigen variant, sinds 10-12-2026).
+   De basisvariant .hero--bleed laat de foto met .hero--bleed .hero-visual
+   {margin-right:calc(50% - 50vw)} voorbij de rechterrand lopen en zet het kader op
+   height:100% + aspect-ratio:auto; met object-fit:cover werd de foto daardoor rechts
+   weggesneden. Deze variant doet dat niet: het kader volgt de verhouding van het
+   bestand zelf (aspect-ratio:auto + height:auto), dus de foto staat er altijd volledig
+   op — ook als er later een andere foto in komt. */
+/* Vanaf 901 px loopt de fotokolom door tot bijna tegen de rechterrand van het venster
+   (24 px marge), zodat de foto het volledige beeldvlak vult. Omdat het kader de
+   verhouding van het bestand volgt, wordt de foto groter maar nooit bijgesneden. */
+.hero--portret .hero-visual{justify-self:stretch; margin-right:0}
+@media (min-width:901px){
+  /* De fotokolom schuift op tot 24 px van de vensterrand. De afstand die ze moet
+     overbruggen = buitenmarge van de wrap + de wrap-padding - 24 px. */
+  .hero--portret .hero-visual{margin-right:calc(-1 * (max(0px, (100vw - var(--max)) / 2) + var(--gut) - 24px))}
 }
+.hero--portret .hero-visual::before{display:none}
+.hero--portret .hero-visual .foto{aspect-ratio:auto; height:auto; min-height:0; border-radius:var(--r-lg); box-shadow:none}
+.hero--portret .hero-visual .foto img{display:block; width:100%; height:auto; object-fit:cover}
+
+/* Eerste tegel van de fotoband is een uitnodiging (pdf, portret) in een liggend kader:
+   contain, zodat het volledige blad zichtbaar blijft, met een warme achtergrond en een
+   badge + label zodat duidelijk is dat dit een document is dat opent. */
+.fotoband .fotolink{position:relative; display:block; border-radius:var(--r-md); overflow:hidden; background:var(--oranje-50); text-decoration:none}
+.fotoband .fotolink img{display:block; width:100%; height:100%; object-fit:cover}
+.fotoband .fotolink:first-child img{aspect-ratio:4/3.15}
+.fotoband .fotolink .pdf-badge{position:absolute; top:12px; left:12px; padding:.4rem .58rem; border-radius:7px; background:var(--oranje); color:#fff; font-size:.68rem; font-weight:800; letter-spacing:.1em}
+.fotoband .fotolink .pdf-label{position:absolute; left:12px; right:12px; bottom:12px; padding:.5rem .7rem; border-radius:8px; background:rgba(46,11,12,.82); color:#fff; font-size:.78rem; font-weight:600; text-align:center; transition:background .2s}
+.fotoband .fotolink:hover .pdf-label,.fotoband .fotolink:focus-visible .pdf-label{background:var(--oranje-600)}
+@media (max-width:760px){
+  .fotoband .fotolink:first-child{grid-column:1/-1}
+  .fotoband .fotolink:first-child img{aspect-ratio:16/9}
+}
+
+/* Het bolletje voor de aankondiging in de topbalk pulseert (vraag Johan, 10-12-2026).
+   Zacht en traag: het trekt de aandacht zonder te flitsen, en staat stil voor wie
+   'verminder beweging' in zijn systeem heeft ingesteld. */
+@keyframes aura-puls{
+  0%,100%{opacity:1; transform:scale(1); box-shadow:0 0 0 3px rgba(255,110,0,.25)}
+  50%{opacity:.45; transform:scale(.72); box-shadow:0 0 0 6px rgba(255,110,0,.08)}
+}
+.topbar .status-dot{animation:aura-puls 1.9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .topbar .status-dot{animation:none}
+}
+
+/* De aankondiging in de topbalk is een link naar de uitnodiging (pdf) sinds 10-12-2026.
+   Zichtbaar als link: dun onderlijnd, met de muisaanwijzer en een duidelijke focusrand. */
+.topbar-right a{display:inline-flex; align-items:center; gap:.5rem; color:inherit; text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.32); padding-bottom:4px; cursor:pointer}
+.topbar-right a:hover{border-bottom-color:rgba(255,255,255,.9)}
+.topbar-right a:focus-visible{outline:2px solid var(--oranje); outline-offset:3px; border-radius:3px}
+
+/* ---- Schoolvisie: tekening, fotorij en video (10-12-2026) ---- */
+
+/* De visietekening staat in de linkerkolom onder de titel, niet breder dan de kolom. */
+.visie-tekening{margin:clamp(18px,2.6vw,30px) 0 0; max-width:min(305px, 100%)}
+.visie-tekening img{display:block; width:100%; height:auto; border-radius:var(--r-md)}
+/* De tekening is klikbaar: ze lichtjes vergroten bij hover maakt dat zichtbaar. */
+.visie-tekening a{display:block; border-radius:var(--r-md); cursor:zoom-in}
+.visie-tekening a img{transition:transform .25s ease}
+.visie-tekening a:hover img,.visie-tekening a:focus-visible img{transform:scale(1.03)}
+.visie-tekening a:focus-visible{outline:2px solid var(--oranje); outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.visie-tekening a img{transition:none}}
+
+/* Drie klasfoto's naast elkaar. De kolommen volgen de verhouding van elke foto
+   (1,5 / 1,333 / 0,803), zodat alle drie even hoog staan zonder dat er iets
+   bijgesneden wordt. */
+.fotorij{display:grid; grid-template-columns:1.5fr 1.333fr .803fr; gap:14px; align-items:start;
+  margin:clamp(28px,4vw,44px) 0 0}
+.fotorij img{display:block; width:100%; height:auto; border-radius:var(--r-md)}
+.fotorij figcaption{grid-column:1/-1; margin:12px 0 0; font-size:.82rem; font-weight:600; color:var(--bruin-60)}
+/* Twee foto's in plaats van drie: de kolommen volgen opnieuw de verhouding van elk bestand. */
+.fotorij--twee{grid-template-columns:1.242fr 1.5fr}
+@media (max-width:760px){
+  .fotorij{grid-template-columns:1fr; gap:12px}
+  .fotorij--twee{grid-template-columns:1fr}
+}
+
+/* Video die pas na een klik laadt: het stilstaande beeld is lokaal, het iframe
+   komt er pas als de bezoeker klikt (youtube-nocookie). */
+.video{aspect-ratio:16/9}
+.video-start{display:block; width:100%; height:100%}
+.video-start img{width:100%; height:100%; object-fit:cover}
+.video-play{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none}
+.video-play svg{width:74px; height:74px; padding:18px 18px 18px 24px; border-radius:50%;
+  background:var(--oranje); color:#fff; box-shadow:0 10px 30px rgba(46,11,12,.35)}
+.video-start:hover .video-play svg,.video-start:focus-visible .video-play svg{transform:scale(1.06)}
+.video-iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
+/* De privacy-noot staat onder het videovenster, niet erin (vraag Johan, 10-12-2026). */
+.video-nota{margin:10px 0 0; font-size:.8rem; font-weight:600; color:var(--bruin-60)}
+/* Noot onder het teamraster: de personeelsformatie is onder voorbehoud (10-12-2026). */
+.team-nota{margin:clamp(18px,2.4vw,26px) 0 0; font-size:.84rem; font-weight:600; color:var(--bruin-60); max-width:70ch}
+/* Logo van de oudervereniging in de kaart 'Meedoen' (10-12-2026). Het logo is getekend voor
+   een donkere achtergrond, dus het zwarte vlak blijft: het leest als een merkplaatje. */
+.wannes-logo{margin:0 0 14px; max-width:230px}
+.wannes-logo img{display:block; width:100%; height:auto; border-radius:var(--r-md)}
+/* Affiche van het LOP Tienen op de inschrijfpagina (10-12-2026): een portret-.
+   miniatuur die de pdf in een nieuw tabblad opent. Zelfde badge en label als de
+   pdf-tegel op de homepage, maar hier vrijstaand in een split. */
+.affiche{margin:0; max-width:560px; justify-self:end}
+.affiche a{position:relative; display:block; border-radius:var(--r-md); overflow:hidden; background:var(--oranje-50); text-decoration:none}
+.affiche img{display:block; width:100%; height:auto}
+/* badge en label werken ook buiten de fotoband (de regels hierboven zijn op .fotoband gericht) */
+.affiche a{position:relative}
+.affiche .pdf-badge{position:absolute; top:12px; left:12px; padding:.4rem .58rem; border-radius:7px;
+  background:var(--oranje); color:#fff; font-size:.68rem; font-weight:800; letter-spacing:.1em}
+.affiche .pdf-label{position:absolute; left:12px; right:12px; bottom:12px; padding:.5rem .7rem;
+  border-radius:8px; background:rgba(46,11,12,.82); color:#fff; font-size:.78rem; font-weight:600; text-align:center; transition:background .2s}
+.affiche a:hover .pdf-label,.affiche a:focus-visible .pdf-label{background:var(--oranje-600)}
+@media (max-width:860px){.affiche{max-width:100%; justify-self:start}}
